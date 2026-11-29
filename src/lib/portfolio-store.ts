@@ -1,41 +1,23 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { del } from "@vercel/blob";
+import { mkdir, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { showcase } from "@/lib/content";
+import { readDesk, withDeskLock, writeDesk } from "@/lib/desk-store";
+import { allowedMedia, mediaExtension, mediaKind, mediaTooLarge, type PortfolioKind, type PortfolioPiece } from "@/lib/portfolio-media";
 
-export type PortfolioPiece = {
-  id: string;
-  name: string;
-  handle: string;
-  used: number;
-  image: string;
-};
+export type { PortfolioKind, PortfolioPiece } from "@/lib/portfolio-media";
 
-export const portfolioImages = [
-  { src: "/media/tower.jpg", label: "Tower" },
-  { src: "/media/site.jpg", label: "Site" },
-  { src: "/media/office.jpg", label: "Office" },
-  { src: "/media/facade.jpg", label: "Facade" },
-  { src: "/media/crane.jpg", label: "Crane" },
-  { src: "/media/block.jpg", label: "Block" },
-  { src: "/media/plans.jpg", label: "Plans" },
-  { src: "/media/plant.jpg", label: "Plant" },
-  { src: "/media/crew.jpg", label: "Crew" },
-] as const;
-
-const storePaths = [
-  path.join(process.cwd(), ".data", "portfolio.json"),
-  path.join("/tmp", "overseers-portfolio.json"),
-];
-
-let queue: Promise<unknown> = Promise.resolve();
+const pathname = "desk/portfolio.json";
 
 function seed(): PortfolioPiece[] {
-  return showcase.map((item) => ({
+  return showcase.map((item, index) => ({
     id: slugify(item.name),
     name: item.name,
-    handle: item.handle,
-    used: item.used,
-    image: item.image,
+    client: item.handle.replace(/^@/, ""),
+    note: "",
+    media: item.image,
+    kind: "image",
+    createdAt: new Date(Date.UTC(2020, 0, showcase.length - index)).toISOString(),
   }));
 }
 
@@ -57,99 +39,91 @@ function uniqueId(name: string, pieces: PortfolioPiece[]) {
   return `${base}-${count}`;
 }
 
-function clone(pieces: PortfolioPiece[]) {
-  return pieces.map((piece) => ({ ...piece }));
-}
-
-async function readDisk() {
-  for (const file of storePaths) {
-    try {
-      const raw = await readFile(file, "utf8");
-      const parsed = JSON.parse(raw) as PortfolioPiece[];
-      if (!Array.isArray(parsed)) continue;
-      return parsed.filter((piece) => piece && typeof piece.id === "string" && typeof piece.name === "string");
-    } catch {
-      continue;
-    }
-  }
-  return null;
-}
-
-async function writeDisk(pieces: PortfolioPiece[]) {
-  let last: unknown = null;
-  const body = JSON.stringify(pieces, null, 2);
-  for (const file of storePaths) {
-    try {
-      await mkdir(path.dirname(file), { recursive: true });
-      await writeFile(file, body);
-      return;
-    } catch (error) {
-      last = error;
-    }
-  }
-  throw last instanceof Error ? last : new Error("Could not save the portfolio.");
-}
-
-function locked<T>(task: () => Promise<T>) {
-  const run = queue.then(task, task);
-  queue = run.then(
-    () => undefined,
-    () => undefined,
-  );
-  return run;
+function clean(pieces: PortfolioPiece[]): PortfolioPiece[] {
+  return pieces
+    .filter((piece) => piece && typeof piece.id === "string" && typeof piece.name === "string" && typeof piece.media === "string")
+    .map((piece): PortfolioPiece => ({
+      id: piece.id,
+      name: piece.name,
+      client: typeof piece.client === "string" ? piece.client : "",
+      note: typeof piece.note === "string" ? piece.note : "",
+      media: piece.media,
+      kind: piece.kind === "video" ? "video" : "image",
+      createdAt: typeof piece.createdAt === "string" ? piece.createdAt : new Date(0).toISOString(),
+    }))
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
 async function load() {
-  return (await readDisk()) ?? seed();
+  const stored = await readDesk<PortfolioPiece[]>(pathname);
+  if (!stored) return seed();
+  return clean(stored);
 }
 
 export async function listPortfolio() {
-  return clone(await load());
+  return load();
 }
 
-export async function addPortfolio(input: { name: string; handle: string; used: number; image: string }) {
-  return locked(async () => {
+export async function addPortfolio(input: { name: string; client: string; note: string; media: string; kind: PortfolioKind }) {
+  return withDeskLock(pathname, async () => {
     const pieces = await load();
     const name = input.name.trim();
-    if (name.length < 2 || name.length > 80) {
-      throw new Error("Name needs between 2 and 80 characters.");
-    }
-    if (!portfolioImages.some((image) => image.src === input.image)) {
-      throw new Error("Choose one of the studio photos.");
-    }
-    const handle = input.handle.trim().replace(/^@/, "");
-    if (handle.length > 40 || (handle && !/^[a-z0-9._-]+$/i.test(handle))) {
-      throw new Error("Handle can use letters, numbers, dots, and dashes.");
-    }
-    if (!Number.isInteger(input.used) || input.used < 0 || input.used > 999) {
-      throw new Error("Resource count has to be a whole number from 0 to 999.");
-    }
+    if (name.length < 2 || name.length > 80) throw new Error("Give the project a name between 2 and 80 characters.");
+    const client = input.client.trim().replace(/^@/, "");
+    if (client.length > 60) throw new Error("The client name is too long.");
+    const note = input.note.trim();
+    if (note.length > 180) throw new Error("Keep the short line under 180 characters.");
+    if (input.kind !== "image" && input.kind !== "video") throw new Error("Choose an image or a video.");
+    if (!allowedMedia(input.media)) throw new Error("That file is not on the studio site.");
     const piece: PortfolioPiece = {
       id: uniqueId(name, pieces),
       name,
-      handle: `@${handle || slugify(name).replace(/-/g, "")}`,
-      used: input.used,
-      image: input.image,
+      client,
+      note,
+      media: input.media,
+      kind: input.kind,
+      createdAt: new Date().toISOString(),
     };
-    pieces.push(piece);
-    await writeDisk(pieces);
+    const next = clean([piece, ...pieces]);
+    await writeDesk(pathname, next);
     return piece;
   });
 }
 
+async function removeFile(media: string) {
+  if (media.startsWith("/uploads/portfolio/")) {
+    const file = path.join(process.cwd(), "public", media);
+    const root = path.join(process.cwd(), "public", "uploads", "portfolio");
+    if (file.startsWith(root)) await unlink(file).catch(() => undefined);
+    return;
+  }
+  if (media.includes(".public.blob.vercel-storage.com") && process.env.BLOB_READ_WRITE_TOKEN) {
+    await del(media).catch(() => undefined);
+  }
+}
+
 export async function removePortfolio(id: string) {
-  return locked(async () => {
+  return withDeskLock(pathname, async () => {
     const pieces = await load();
-    const next = pieces.filter((piece) => piece.id !== id);
-    if (next.length === pieces.length) throw new Error("That project is already gone.");
-    await writeDisk(next);
-    return clone(next);
+    const piece = pieces.find((item) => item.id === id);
+    if (!piece) throw new Error("That project is already gone.");
+    const next = pieces.filter((item) => item.id !== id);
+    await writeDesk(pathname, next);
+    await removeFile(piece.media);
+    return next;
   });
 }
 
-export async function clearPortfolio() {
-  return locked(async () => {
-    await writeDisk([]);
-    return [];
-  });
+export async function saveLocalMedia(file: File) {
+  const kind = mediaKind(file.type);
+  const extension = mediaExtension(file.type);
+  if (!kind || !extension) throw new Error("Use a JPG, PNG, WebP, GIF, MP4, WebM, or MOV file.");
+  if (file.size < 1 || mediaTooLarge(kind, file.size)) {
+    throw new Error(kind === "image" ? "Images can be up to 8 MB." : "Videos can be up to 40 MB.");
+  }
+  const name = `${crypto.randomUUID()}.${extension}`;
+  const directory = path.join(process.cwd(), "public", "uploads", "portfolio");
+  await mkdir(directory, { recursive: true });
+  await writeFile(path.join(directory, name), Buffer.from(await file.arrayBuffer()));
+  return { media: `/uploads/portfolio/${name}`, kind };
 }

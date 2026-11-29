@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { DeskPortfolio } from "@/components/desk-portfolio";
 import type { Enquiry } from "@/lib/enquiries";
+import type { PortfolioPiece } from "@/lib/portfolio-media";
 import type { SiteCopy } from "@/lib/site-copy";
 
 const field = "min-h-11 w-full rounded-lg border border-black/20 bg-white px-3 text-sm outline-none focus:border-black";
@@ -16,9 +18,17 @@ function when(value: string) {
   }).format(new Date(value));
 }
 
-export function DeskConsole({ initialEnquiries, initialCopy }: { initialEnquiries: Enquiry[]; initialCopy: SiteCopy }) {
+export function DeskConsole({
+  initialEnquiries,
+  initialCopy,
+  initialPieces,
+}: {
+  initialEnquiries: Enquiry[];
+  initialCopy: SiteCopy;
+  initialPieces: PortfolioPiece[];
+}) {
   const router = useRouter();
-  const [tab, setTab] = useState<"enquiries" | "text">("enquiries");
+  const [tab, setTab] = useState<"enquiries" | "text" | "portfolio">("enquiries");
   const [enquiries, setEnquiries] = useState(initialEnquiries);
   const [copy, setCopy] = useState(initialCopy);
   const [message, setMessage] = useState("");
@@ -79,7 +89,12 @@ export function DeskConsole({ initialEnquiries, initialCopy }: { initialEnquirie
         <button type="button" onClick={() => setTab("text")} className={`min-h-10 rounded-full px-4 text-sm ${tab === "text" ? "bg-black text-white" : "bg-white"}`}>
           Website text
         </button>
+        <button type="button" onClick={() => setTab("portfolio")} className={`min-h-10 rounded-full px-4 text-sm ${tab === "portfolio" ? "bg-black text-white" : "bg-white"}`}>
+          Portfolio
+        </button>
       </div>
+
+      {tab === "portfolio" ? <DeskPortfolio initialPieces={initialPieces} /> : null}
 
       {tab === "enquiries" ? (
         <div className="mt-6 grid gap-4">
@@ -111,7 +126,7 @@ export function DeskConsole({ initialEnquiries, initialCopy }: { initialEnquirie
             ))
           )}
         </div>
-      ) : (
+      ) : tab === "text" ? (
         <div className="mt-6 grid gap-8">
           <section className="grid gap-4 rounded-2xl border border-black/10 bg-white p-5">
             <h2 className="text-xl font-medium">Homepage note</h2>
@@ -218,7 +233,7 @@ export function DeskConsole({ initialEnquiries, initialCopy }: { initialEnquirie
             {pending ? "Saving…" : "Save website text"}
           </button>
         </div>
-      )}
+      ) : null}
     </div>
   );
 }

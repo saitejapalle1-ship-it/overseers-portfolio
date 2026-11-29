@@ -38,6 +38,7 @@ yarn-error.log*
 
 # studio desk portfolio edits
 /.data
+/public/uploads
 
 *.zip
 

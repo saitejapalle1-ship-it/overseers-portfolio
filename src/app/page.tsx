@@ -1,5 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
+import { PortfolioMedia } from "@/components/portfolio-media";
 import { EnquiryButton } from "@/components/enquiry";
 import { Newsletter } from "@/components/newsletter";
 import { OrbitScene, QuoteReel } from "@/components/stage";
@@ -65,10 +65,10 @@ export default async function HomePage() {
             ) : null}
             {[...showcase, ...showcase].map((item, index) => (
               <Link key={`${item.id}-${index}`} href="/showcase" className="w-80 shrink-0 rounded-[24px] bg-[var(--lime)] p-2 text-black">
-                <Image src={item.image} alt="" width={800} height={520} className="aspect-[16/10] w-full rounded-[18px] object-cover" />
-                <div className="flex items-center justify-between px-2 py-3 text-sm font-medium">
+                <PortfolioMedia piece={item} className="aspect-[16/10] w-full rounded-[18px] object-cover" />
+                <div className="flex items-center justify-between gap-3 px-2 py-3 text-sm font-medium">
                   <span>{item.name}</span>
-                  <span>{item.used} resources used</span>
+                  <span>{item.client || item.note}</span>
                 </div>
               </Link>
             ))}
