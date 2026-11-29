@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useRef, useState } from "react";
 import { ChevronDown, Menu, X } from "lucide-react";
 import { BrandMark } from "@/components/brand-mark";
+import { EnquiryButton } from "@/components/enquiry";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -77,12 +78,11 @@ export function SiteHeader() {
           <Link href="/about" className={linkClass}>About us</Link>
         </nav>
 
-        <Link
-          href="/support"
+        <EnquiryButton
           className={`ml-auto hidden min-h-10 items-center rounded-full border border-[#c6a15a] bg-transparent px-5 text-[12px] font-medium tracking-[0.16em] uppercase lg:inline-flex ${ink}`}
         >
           Get in touch
-        </Link>
+        </EnquiryButton>
 
         <button
           type="button"
@@ -122,13 +122,12 @@ export function SiteHeader() {
           <Link href="/services" onClick={() => setOpen(false)} className={`block py-3 ${linkClass}`}>Our services</Link>
           <Link href="/campaigns" onClick={() => setOpen(false)} className={`block py-3 ${linkClass}`}>Our campaigns</Link>
           <Link href="/about" onClick={() => setOpen(false)} className={`block py-3 ${linkClass}`}>About us</Link>
-          <Link
-            href="/support"
-            onClick={() => setOpen(false)}
+          <EnquiryButton
+            onOpen={() => setOpen(false)}
             className="mt-3 inline-flex min-h-11 items-center rounded-full border border-[#c6a15a] px-5 text-[12px] font-medium tracking-[0.16em] text-black uppercase"
           >
             Get in touch
-          </Link>
+          </EnquiryButton>
         </div>
       ) : null}
     </header>

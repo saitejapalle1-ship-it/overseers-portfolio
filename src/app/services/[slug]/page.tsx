@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { EnquiryButton } from "@/components/enquiry";
 import { brand, serviceBySlug, services } from "@/lib/content";
 
 export function generateStaticParams() {
@@ -43,9 +44,9 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
           ))}
         </ol>
         <div className="mt-4 flex flex-wrap gap-3">
-          <Link href="/support" className="inline-flex min-h-11 items-center rounded-full bg-[var(--lime)] px-5 text-sm font-semibold text-black">
+          <EnquiryButton className="inline-flex min-h-11 items-center rounded-full bg-[var(--lime)] px-5 text-sm font-semibold text-black">
             Talk to the studio
-          </Link>
+          </EnquiryButton>
         </div>
       </div>
 

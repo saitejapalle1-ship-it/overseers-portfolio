@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { EnquiryButton } from "@/components/enquiry";
 import { Newsletter } from "@/components/newsletter";
 import { OrbitScene, QuoteReel } from "@/components/stage";
 import { Toolkit } from "@/components/toolkit";
@@ -84,9 +85,9 @@ export default async function HomePage() {
           <p className="text-xs tracking-[0.16em] text-[var(--lime)] uppercase">New business</p>
           <h2 className="mt-3 text-4xl font-medium tracking-tight">Have a brand or a campaign in mind?</h2>
           <p className="mt-3 text-sm text-white/70">Tell the Bengaluru studio what you want people to remember.</p>
-          <Link href="/support" className="mt-6 inline-flex min-h-11 items-center rounded-full bg-[var(--lime)] px-5 text-sm font-semibold text-black">
+          <EnquiryButton className="mt-6 inline-flex min-h-11 items-center rounded-full bg-[var(--lime)] px-5 text-sm font-semibold text-black">
             Talk to the studio
-          </Link>
+          </EnquiryButton>
         </div>
         <div className="rounded-[28px] bg-white p-8">
           <Newsletter />

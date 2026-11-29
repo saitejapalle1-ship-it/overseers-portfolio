@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { EnquiryButton } from "@/components/enquiry";
 import { partners, products } from "@/lib/content";
 
 export function SiteFooter() {
@@ -21,13 +22,13 @@ export function SiteFooter() {
             <li><Link href="/updates">Updates</Link></li>
             <li><Link href="/collection">Collection</Link></li>
             <li><Link href="/faq">FAQs</Link></li>
-            <li><Link href="/support">Support</Link></li>
+            <li><EnquiryButton className="hover:underline">Support</EnquiryButton></li>
           </ul>
         </div>
         <div>
           <p className="text-xs font-semibold tracking-[0.16em] uppercase text-neutral-500">Account</p>
           <ul className="mt-4 space-y-2 text-sm">
-            <li><Link href="/support">Talk to the studio</Link></li>
+            <li><EnquiryButton className="hover:underline">Talk to the studio</EnquiryButton></li>
           </ul>
         </div>
         <div>
