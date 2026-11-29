@@ -6,12 +6,7 @@ import { useEffect, useState } from "react";
 import { BrandMark } from "@/components/brand-mark";
 import { brand } from "@/lib/content";
 
-const slides = [
-  { slug: "business-performance-marketing", title: "Business Performance Marketing" },
-  { slug: "social-media-management", title: "Social Media Management" },
-  { slug: "branding-and-creatives", title: "Branding & Creatives" },
-  { slug: "web-design-development", title: "Web Design Development" },
-];
+type Slide = { slug: string; title: string };
 
 const mosaics = [
   [
@@ -56,9 +51,9 @@ const mosaics = [
   ],
 ];
 
-export function UpdatesDuo() {
+export function UpdatesDuo({ slides }: { slides: Slide[] }) {
   const [index, setIndex] = useState(0);
-  const slide = slides[index];
+  const slide = slides[index] ?? slides[0];
 
   useEffect(() => {
     const timer = window.setInterval(() => setIndex((current) => (current + 1) % slides.length), 3400);

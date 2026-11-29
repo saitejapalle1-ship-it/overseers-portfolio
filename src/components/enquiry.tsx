@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, ReactNode, createContext, useContext, useState } from "react";
+import { FormEvent, ReactNode, createContext, useContext, useEffect, useState } from "react";
 import { services } from "@/lib/content";
 import {
   Dialog,
@@ -55,13 +55,13 @@ function digits(value: string) {
   return value.replace(/\D/g, "");
 }
 
-function validate(enquiry: Enquiry) {
+function validate(enquiry: Enquiry, choices: string[]) {
   const errors: Partial<Record<keyof Enquiry, string>> = {};
   if (enquiry.name.trim().length < 2) errors.name = "Enter your full name.";
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(enquiry.email.trim())) errors.email = "Enter a full email address.";
   const phone = digits(enquiry.phone);
   if (phone.length < 10 || phone.length > 15) errors.phone = "Enter a phone number with the country code.";
-  if (!serviceChoices.includes(enquiry.service)) errors.service = "Choose the service you want.";
+  if (!choices.includes(enquiry.service)) errors.service = "Choose the service you want.";
   if (enquiry.brief.trim().length < 20) errors.brief = "Write at least a sentence about the work.";
   return errors;
 }
@@ -99,16 +99,43 @@ export function EnquiryForm({ idPrefix }: { idPrefix: string }) {
   const [enquiry, setEnquiry] = useState<Enquiry>(emptyEnquiry);
   const [errors, setErrors] = useState<Partial<Record<keyof Enquiry, string>>>({});
   const [sent, setSent] = useState<Enquiry | null>(null);
+  const [choices, setChoices] = useState(serviceChoices);
+  const [sending, setSending] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/site-services")
+      .then((response) => response.json())
+      .then((payload: { services?: string[] }) => {
+        if (active && Array.isArray(payload.services) && payload.services.length) setChoices(payload.services);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, []);
 
   function set<K extends keyof Enquiry>(key: K, value: Enquiry[K]) {
     setEnquiry((current) => ({ ...current, [key]: value }));
   }
 
-  function onSubmit(event: FormEvent) {
+  async function onSubmit(event: FormEvent) {
     event.preventDefault();
-    const next = validate(enquiry);
+    const next = validate(enquiry, choices);
     setErrors(next);
     if (Object.keys(next).length > 0) return;
+    setSending(true);
+    const response = await fetch("/api/enquiries", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(enquiry),
+    });
+    const payload = await response.json().catch(() => ({}));
+    setSending(false);
+    if (!response.ok) {
+      setErrors({ brief: payload.error || "The enquiry could not be saved." });
+      return;
+    }
     setSent({
       ...enquiry,
       name: enquiry.name.trim(),
@@ -235,7 +262,7 @@ export function EnquiryForm({ idPrefix }: { idPrefix: string }) {
             aria-describedby={errors.service ? `${idPrefix}-service-error` : undefined}
           >
             <option value="">Choose a service</option>
-            {serviceChoices.map((choice) => (
+            {choices.map((choice) => (
               <option key={choice} value={choice}>
                 {choice}
               </option>
@@ -288,8 +315,8 @@ export function EnquiryForm({ idPrefix }: { idPrefix: string }) {
           aria-describedby={errors.brief ? `${idPrefix}-brief-error` : undefined}
         />
       </Field>
-      <button type="submit" className="min-h-11 w-full rounded-full bg-black px-5 text-sm font-semibold text-white sm:w-fit">
-        Send enquiry
+      <button type="submit" disabled={sending} className="min-h-11 w-full rounded-full bg-black px-5 text-sm font-semibold text-white sm:w-fit">
+        {sending ? "Sending…" : "Send enquiry"}
       </button>
     </form>
   );

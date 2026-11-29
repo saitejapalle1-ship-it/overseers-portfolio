@@ -3,23 +3,28 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { EnquiryButton } from "@/components/enquiry";
-import { brand, serviceBySlug, services } from "@/lib/content";
+import { brand, services } from "@/lib/content";
+import { getSiteCopy } from "@/lib/site-copy";
 
 export function generateStaticParams() {
   return services.map((service) => ({ slug: service.slug }));
 }
 
+export const dynamic = "force-dynamic";
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const service = serviceBySlug(slug);
-  return { title: service?.title ?? "Service" };
+  const copy = await getSiteCopy();
+  return { title: copy.services.find((item) => item.slug === slug)?.title ?? "Service" };
 }
 
 export default async function ServicePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const service = serviceBySlug(slug);
-  if (!service) notFound();
-  const others = services.filter((item) => item.slug !== service.slug);
+  const copy = await getSiteCopy();
+  const service = copy.services.find((item) => item.slug === slug);
+  const source = services.find((item) => item.slug === slug);
+  if (!service || !source) notFound();
+  const others = copy.services.filter((item) => item.slug !== service.slug);
 
   return (
     <article className="mx-auto max-w-5xl px-5 pt-36 pb-20">
@@ -56,7 +61,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
           {others.map((item) => (
             <li key={item.slug}>
               <Link href={`/services/${item.slug}`} className="relative flex min-h-40 flex-col justify-end overflow-hidden rounded-[20px] p-5 text-lg leading-tight font-medium tracking-tight text-white">
-                <Image src={item.image} alt="" fill sizes="(min-width: 640px) 30vw, 100vw" className="object-cover" />
+                <Image src={services.find((entry) => entry.slug === item.slug)?.image ?? ""} alt="" fill sizes="(min-width: 640px) 30vw, 100vw" className="object-cover" />
                 <span className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/35 to-black/15" />
                 <span className="relative">{item.title}</span>
               </Link>

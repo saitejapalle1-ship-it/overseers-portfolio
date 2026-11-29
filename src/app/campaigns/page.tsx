@@ -1,27 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { getSiteCopy } from "@/lib/site-copy";
 
+export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Our campaigns" };
 
-const campaigns = [
-  {
-    href: "/services/business-performance-marketing",
-    title: "Performance campaigns",
-    body: "Paid search and paid social planned against enquiries, bookings, or sales, with the landing page written in the same line as the ad.",
-  },
-  {
-    href: "/services/branding-and-creatives",
-    title: "Brand campaigns",
-    body: "One idea, a key visual, and the line that holds posters, films, and posts together.",
-  },
-  {
-    href: "/services/social-media-management",
-    title: "Social campaigns",
-    body: "Launches and offers set on top of the regular calendar, written and designed in the brand’s voice.",
-  },
-];
-
-export default function CampaignsPage() {
+export default async function CampaignsPage() {
+  const copy = await getSiteCopy();
   return (
     <div className="mx-auto max-w-3xl px-5 pt-36 pb-20">
       <h1 className="text-5xl font-medium tracking-tight md:text-6xl">Our campaigns</h1>
@@ -29,7 +14,7 @@ export default function CampaignsPage() {
         Campaigns from the Bengaluru studio: the offer, the pictures, and the pages that carry them.
       </p>
       <ul className="mt-10 divide-y divide-black/10 border-y border-black/10">
-        {campaigns.map((item) => (
+        {copy.campaigns.map((item) => (
           <li key={item.href}>
             <Link href={item.href} className="block py-6">
               <h2 className="text-2xl font-medium tracking-tight">{item.title}</h2>

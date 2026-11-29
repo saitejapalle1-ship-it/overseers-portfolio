@@ -6,18 +6,19 @@ import { OrbitScene, QuoteReel } from "@/components/stage";
 import { Toolkit } from "@/components/toolkit";
 import { UpdatesDuo } from "@/components/updates-duo";
 import { benefits, brand, studios } from "@/lib/content";
+import { getSiteCopy } from "@/lib/site-copy";
 import { listPortfolio } from "@/lib/portfolio-store";
 
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const showcase = await listPortfolio();
+  const [showcase, copy] = await Promise.all([listPortfolio(), getSiteCopy()]);
   return (
     <>
       <OrbitScene />
 
       <section id="services" className="mx-auto max-w-6xl px-5 pt-8 pb-20">
-        <UpdatesDuo />
+        <UpdatesDuo slides={copy.services.map((service) => ({ slug: service.slug, title: service.title }))} />
       </section>
 
       <Toolkit />
@@ -82,9 +83,9 @@ export default async function HomePage() {
 
       <section className="mx-auto grid max-w-6xl gap-8 px-5 py-16 md:grid-cols-2">
         <div className="rounded-[28px] bg-[#161616] p-8 text-white">
-          <p className="text-xs tracking-[0.16em] text-[var(--lime)] uppercase">New business</p>
-          <h2 className="mt-3 text-4xl font-medium tracking-tight">Have a brand or a campaign in mind?</h2>
-          <p className="mt-3 text-sm text-white/70">Tell the Bengaluru studio what you want people to remember.</p>
+          <p className="text-xs tracking-[0.16em] text-[var(--lime)] uppercase">{copy.newBusiness.kicker}</p>
+          <h2 className="mt-3 text-4xl font-medium tracking-tight">{copy.newBusiness.title}</h2>
+          <p className="mt-3 text-sm text-white/70">{copy.newBusiness.body}</p>
           <EnquiryButton className="mt-6 inline-flex min-h-11 items-center rounded-full bg-[var(--lime)] px-5 text-sm font-semibold text-black">
             Talk to the studio
           </EnquiryButton>
