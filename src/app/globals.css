@@ -1,0 +1,285 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-sans-face), "Inter Tight", sans-serif;
+  --font-mono: ui-monospace, monospace;
+  --font-heading: var(--font-sans-face), "Inter Tight", sans-serif;
+  --font-script: var(--font-script-face), "Caveat", cursive;
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-sidebar-ring: var(--ring);
+  --color-sidebar-border: var(--border);
+  --color-sidebar-accent-foreground: var(--foreground);
+  --color-sidebar-accent: var(--muted);
+  --color-sidebar-primary-foreground: #fff;
+  --color-sidebar-primary: #111;
+  --color-sidebar-foreground: var(--foreground);
+  --color-sidebar: #fff;
+  --color-chart-1: #111;
+  --color-chart-2: #c8f54a;
+  --color-chart-3: #6d4dff;
+  --color-chart-4: #ececec;
+  --color-chart-5: #444;
+  --radius-sm: 0.6rem;
+  --radius-md: 0.8rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+  --radius-2xl: 1.5rem;
+  --radius-3xl: 1.75rem;
+  --radius-4xl: 2rem;
+}
+
+:root {
+  --background: #f2f2f2;
+  --foreground: #141414;
+  --card: #ffffff;
+  --card-foreground: #141414;
+  --popover: #ffffff;
+  --popover-foreground: #141414;
+  --primary: #141414;
+  --primary-foreground: #ffffff;
+  --secondary: #c8f54a;
+  --secondary-foreground: #141414;
+  --muted: #e7e7e7;
+  --muted-foreground: #4d4d4d;
+  --accent: #6d4dff;
+  --accent-foreground: #ffffff;
+  --destructive: #9d2c2c;
+  --border: #e2e2e2;
+  --input: #d5d5d5;
+  --ring: #141414;
+  --radius: 1rem;
+  --ink: #141414;
+  --lime: #c8f54a;
+  --violet: #6d4dff;
+  --paper: #f2f2f2;
+}
+
+@layer base {
+  * { @apply border-border outline-ring/50; }
+  body { @apply bg-background text-foreground; }
+  html { @apply scroll-smooth font-sans; }
+  ::selection { background: #c8f54a; color: #141414; }
+}
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-18px); }
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes pulse-ring {
+  0% { transform: scale(0.7); opacity: 0.8; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+@keyframes scan {
+  from { background-position: 0 0; }
+  to { background-position: 40px 40px; }
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(32px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes pop {
+  from { opacity: 0; transform: translateY(18px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes dash {
+  to { stroke-dashoffset: -120; }
+}
+
+.marquee { animation: marquee 16s linear infinite; }
+.marquee-slow { animation-duration: 28s; }
+.bob { animation: bob 3.4s ease-in-out infinite; }
+.spin { animation: spin 9s linear infinite; }
+.spin-slow { animation: spin 22s linear infinite; }
+.scan {
+  background-image: linear-gradient(rgba(255,255,255,0.18) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.18) 1px, transparent 1px);
+  background-size: 22px 22px;
+  animation: scan 1.1s linear infinite;
+}
+.rise-wait { opacity: 0; transform: translateY(28px); }
+.rise { animation: rise 0.75s ease both; }
+.page-in { animation: page-in 0.45s ease; }
+.pop { animation: pop 0.45s ease; }
+.script { font-family: var(--font-script), "Caveat", cursive; }
+
+.deck-card {
+  transition: transform 0.7s cubic-bezier(0.625, 0.05, 0, 1), opacity 0.7s cubic-bezier(0.625, 0.05, 0, 1);
+}
+.deck-card[data-dragging="true"] { transition: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee, .bob, .spin, .spin-slow, .scan, .rise, .page-in, .pop { animation: none; }
+  .rise-wait { opacity: 1; transform: none; }
+  .deck-card { transition: none; }
+}
+
+.osmo-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  color: #201d1d;
+  font-size: 16px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-cursor],
+  [data-cursor] :where(a, button, input, label) { cursor: none; }
+}
+
+.osmo-cursor__bubble,
+.osmo-cursor__dots { margin-top: -1.5em; }
+
+.osmo-cursor__bubble {
+  position: relative;
+  display: flex;
+  width: 4em;
+  height: 4em;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #f4f4f4;
+  color: #201d1d;
+  clip-path: inset(50% round 100em);
+  transition: clip-path 0.6s cubic-bezier(0.625, 0.05, 0, 1), background-color 0s linear 0.6s, color 0s linear 0.6s;
+}
+
+.osmo-cursor__dots {
+  position: absolute;
+  left: 50%;
+  display: flex;
+  width: 0;
+  height: 0.375em;
+  justify-content: space-between;
+  overflow: hidden;
+  border-radius: 50em;
+  transform: translateX(-50%) scale(0);
+  transition: width 0.6s cubic-bezier(0.625, 0.05, 0, 1), transform 0.6s cubic-bezier(0.625, 0.05, 0, 1);
+}
+
+.osmo-cursor__dots span {
+  width: 0.375em;
+  height: 0.375em;
+  flex: none;
+  border-radius: 1em;
+  background: #f4f4f4;
+  transition: background-color 0s linear 0.25s;
+}
+
+.osmo-cursor__arrow {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  width: 0.625em;
+  height: 0.625em;
+  margin: auto;
+  flex-flow: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625em;
+  overflow: hidden;
+  transform: rotate(-90deg);
+  transition: transform 0.6s cubic-bezier(0.625, 0.05, 0, 1) 0.6s;
+}
+
+.osmo-cursor__arrow svg {
+  display: block;
+  width: 100%;
+  flex: none;
+  transform: translateY(0) rotate(0.001deg);
+  transition: transform 0.6s cubic-bezier(0.625, 0.05, 0, 1);
+}
+
+.osmo-cursor__drag { position: relative; z-index: 1; overflow: hidden; }
+
+.osmo-cursor__drag span {
+  display: block;
+  font-size: 0.875em;
+  font-weight: 550;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  transform: translateY(100%) scale(0.5) rotate(0.001deg);
+  transition: transform 0.6s cubic-bezier(0.625, 0.05, 0, 1);
+}
+
+body:has([data-cursor]:hover) .osmo-cursor__bubble {
+  clip-path: inset(0% round 100em);
+  transition: clip-path 0.6s cubic-bezier(0.625, 0.05, 0, 1), background-color 0s linear 0s, color 0s linear 0s;
+}
+
+body:has([data-cursor-zone="neutral-600"]:hover) .osmo-cursor__bubble {
+  background: #312e2e;
+  color: #f4f4f4;
+}
+
+body:has([data-cursor-zone="neutral-600"]:hover) .osmo-cursor__dots span { background: #312e2e; transition-delay: 0s; }
+
+body:has([data-cursor-zone="violet"]:hover) .osmo-cursor__bubble {
+  background: #6d4dff;
+  color: #f4f4f4;
+}
+
+body:has([data-cursor="drag"]:hover) .osmo-cursor__drag span {
+  transform: translateY(0) scale(1) rotate(0.001deg);
+}
+
+body:has([data-cursor="drag"]:hover) .osmo-cursor__dots {
+  width: 6.5em;
+  transform: translateX(-50%) scale(1);
+}
+
+body:has([data-cursor="drag"][data-drag-status="grabbing"]:hover) .osmo-cursor__dots { width: 7.5em; }
+
+body:has([data-cursor="drag"][data-drag-status="grabbing"]:hover) .osmo-cursor__bubble {
+  clip-path: inset(7.5% round 100em);
+}
+
+body:has([data-vertical-slider] [data-cursor]:hover) .osmo-cursor__arrow {
+  transform: rotate(0deg);
+  transition-delay: 0s;
+}
+
+body:has([data-cursor="prev"]:hover) .osmo-cursor__arrow svg { transform: translateY(100%) rotate(0.001deg); }
+body:has([data-cursor="next"]:hover) .osmo-cursor__arrow svg { transform: translateY(-100%) rotate(0.001deg); }
+
+@media (hover: none) and (pointer: coarse) {
+  .osmo-cursor { display: none; }
+}
